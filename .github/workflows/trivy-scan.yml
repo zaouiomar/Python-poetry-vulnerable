@@ -1,5 +1,6 @@
 name: Trivy Security Scan
 on: [push, pull_request]
+
 jobs:
   scan:
     runs-on: ubuntu-latest
@@ -7,11 +8,12 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Run Trivy vulnerability scanner
+      - name: Run Trivy vulnerability scanner on vulnerable base image
         uses: aquasecurity/trivy-action@master
         with:
-          scan-type: 'fs'
-          scan-ref: '.'
+          image-ref: 'python:3.8-slim' # Old python image, guaranteed to have CVEs
           format: 'table'
-          exit-code: '1' # This makes the workflow fail (red X) if vulns are found
+          exit-code: '1'
+          ignore-unfixed: true
+          vuln-type: 'os,library'
           severity: 'CRITICAL,HIGH'
